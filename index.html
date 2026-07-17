@@ -172,7 +172,7 @@
                 <p class="text-slate-400 font-bold tracking-wide">সহজ ও আধুনিক কুরআন শিক্ষা</p>
             </div>
         </div>
-        <button onclick="enterDashboard()" class="w-full max-w-xs bg-[#58cc02] hover:bg-[#46a301] text-[#131f24] font-black py-4 rounded-2xl shadow-[0_5px_0_#46a301] active:translate-y-1 active:shadow-none transition-all text-lg mb-12">
+        <button type="button" onclick="enterDashboard()" class="w-full max-w-xs bg-[#58cc02] hover:bg-[#46a301] text-[#131f24] font-black py-4 rounded-2xl shadow-[0_5px_0_#46a301] active:translate-y-1 active:shadow-none transition-all text-lg mb-12">
             ড্যাশবোর্ড
         </button>
     </div>
@@ -750,7 +750,19 @@
             }
         });
 
-        window.onload = () => { populateSurahDropdown(); renderDashboardNodes(); };
+        window.onload = () => {
+            populateSurahDropdown();
+            renderDashboardNodes();
+
+            // Ensure the dashboard button works reliably on mobile (click & touch)
+            const dashBtn = document.querySelector('#welcomeScreen button[onclick="enterDashboard()"]');
+            if (dashBtn) {
+                // defensive: ensure it's treated as a button
+                dashBtn.type = 'button';
+                dashBtn.addEventListener('click', enterDashboard);
+                dashBtn.addEventListener('touchstart', function(e) { e.preventDefault(); enterDashboard(); }, { passive: false });
+            }
+        };
     </script>
 </body>
 </html>
