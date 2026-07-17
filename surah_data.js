@@ -90,6 +90,7 @@ const juzAmmaSurahs = [
  */
 function populateSurahDropdown() {
     const select = document.getElementById('surahSelect');
+    if (!select) return;
     // ক্লিয়ার করে নতুন করে অ্যাড করা
     select.innerHTML = '<option value="default" selected>সূরা নির্বাচন করুন ▾</option>';
     
