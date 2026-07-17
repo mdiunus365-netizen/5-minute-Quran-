@@ -35,12 +35,17 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 70px;
+            gap: 50px;
             position: relative;
             padding: 40px 0;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        @media (min-width: 640px) {
+            .roadmap-v-container { gap: 80px; }
         }
 
-        /* কানেক্টিং ড্যাশড লাইন */
         .roadmap-v-container::before {
             content: '';
             position: absolute;
@@ -52,24 +57,42 @@
             z-index: 1;
         }
 
+        /* Zig-zag positions for nodes */
+        .node-pos-0 { transform: translateX(0); }
+        .node-pos-1 { transform: translateX(-45px); }
+        .node-pos-2 { transform: translateX(-75px); }
+        .node-pos-3 { transform: translateX(-45px); }
+        .node-pos-4 { transform: translateX(0); }
+        .node-pos-5 { transform: translateX(45px); }
+        .node-pos-6 { transform: translateX(75px); }
+        .node-pos-7 { transform: translateX(45px); }
+
+        @media (max-width: 480px) {
+            .node-pos-2 { transform: translateX(-60px); }
+            .node-pos-6 { transform: translateX(60px); }
+        }
+
         .duo-node-wrapper {
             position: relative;
-            width: 96px;
-            height: 96px;
+            width: 92px;
+            height: 92px;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 10;
+            transition: transform 0.3s ease;
         }
 
         .duo-node {
             cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.2s ease;
+            transition: all 0.1s ease;
             position: relative;
             z-index: 10;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.2);
         }
         .duo-node:active {
-            transform: scale(0.95);
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
         }
 
         /* ৪ ভাগে বিভক্ত ডায়নামিক প্রোগ্রেস রিং */
@@ -133,9 +156,31 @@
 <body class="min-h-screen flex">
 
     <!-- ========================================== -->
+    <!-- ০. স্প্ল্যাশ স্ক্রিন (Welcome Screen) -->
+    <!-- ========================================== -->
+    <div id="welcomeScreen" class="fixed inset-0 bg-[#131f24] z-[200] flex flex-col items-center justify-center p-6 md:p-8 text-center">
+        <div class="flex-1 flex flex-col items-center justify-center space-y-6">
+            <div class="relative flex items-center justify-center">
+                <!-- চাঁদ এবং তারকা আইকন -->
+                <i class="fa-solid fa-moon text-6xl text-[#58cc02] absolute -top-8 -left-8 opacity-40 rotate-12"></i>
+                <i class="fa-solid fa-star text-3xl text-[#58cc02] absolute -top-10 -right-4 animate-pulse"></i>
+                <!-- মেইন কুরআন আইকন -->
+                <i class="fa-solid fa-book-quran text-[90px] md:text-[120px] text-[#58cc02] drop-shadow-[0_0_25px_rgba(88,204,2,0.4)]"></i>
+            </div>
+            <div class="mt-8">
+                <h1 class="text-3xl md:text-4xl font-black text-[#58cc02] tracking-tighter mb-2">৫ মিনিট কোরআন</h1>
+                <p class="text-slate-400 font-bold tracking-wide">সহজ ও আধুনিক কুরআন শিক্ষা</p>
+            </div>
+        </div>
+        <button onclick="enterDashboard()" class="w-full max-w-xs bg-[#58cc02] hover:bg-[#46a301] text-[#131f24] font-black py-4 rounded-2xl shadow-[0_5px_0_#46a301] active:translate-y-1 active:shadow-none transition-all text-lg mb-12">
+            ড্যাশবোর্ড
+        </button>
+    </div>
+
+    <!-- ========================================== -->
     <!-- ১. মেইন ড্যাশবোর্ড ভিউ (Dashboard Screen) -->
     <!-- ========================================== -->
-    <div id="dashboardScreen" class="w-full flex min-h-screen">
+    <div id="dashboardScreen" class="w-full hidden min-h-screen">
         
         <!-- LEFT SIDEBAR -->
         <aside class="w-64 border-r border-[#37464f] p-6 hidden md:flex flex-col justify-between shrink-0 bg-[#131f24]">
@@ -167,11 +212,11 @@
                 <div class="sticky top-0 bg-[#131f24] pt-4 pb-3 px-4 z-40 space-y-3 border-b border-[#202f36]">
                     
                     <!-- DUOLINGO STYLE STREAK BAR (UPDATED) -->
-                    <div class="flex items-center gap-6 bg-[#1a282f] border border-[#37464f] rounded-2xl px-5 py-2.5 shadow-md">
+                    <div class="flex items-center gap-3 sm:gap-6 bg-[#1a282f] border border-[#37464f] rounded-2xl px-3 sm:px-5 py-2.5 shadow-md">
                         <!-- Streak Counter -->
-                        <div class="flex items-center gap-2 shrink-0 border-r border-[#37464f] pr-4">
+                        <div class="flex items-center gap-2 shrink-0 border-r border-[#37464f] pr-3 sm:pr-4">
                             <i class="fa-solid fa-fire text-2xl text-orange-500 animate-pulse"></i>
-                            <span class="font-black text-orange-500 text-lg tracking-wide"><span id="streakCount">৫</span> দিন</span>
+                            <span class="font-black text-orange-500 text-base sm:text-lg tracking-wide"><span id="streakCount">৫</span> দিন</span>
                         </div>
                         
                         <!-- Weekly Days Indicator (Aligned left next to 5 days) -->
@@ -229,7 +274,7 @@
                     <!-- SURAH SELECTOR -->
                     <div class="flex justify-center items-center bg-[#202f36] p-3 rounded-2xl border border-[#37464f]">
                         <div class="relative w-full max-w-xs">
-                            <select id="surahSelect" class="w-full bg-[#131f24] text-[#58cc02] font-black text-center text-base px-6 py-2 rounded-xl border border-[#37464f] outline-none cursor-pointer appearance-none transition-all hover:border-[#58cc02]">
+                            <select id="surahSelect" class="w-full bg-[#131f24] text-[#58cc02] font-black text-center text-sm md:text-base px-6 py-2 rounded-xl border border-[#37464f] outline-none cursor-pointer appearance-none transition-all hover:border-[#58cc02]">
                                 <option value="default" selected>সূরা নির্বাচন করুন ▾</option>
                             </select>
                         </div>
@@ -241,7 +286,7 @@
 
                 <!-- ROADMAP AREA -->
                 <div class="px-4 pt-2">
-                    <div class="bg-[#1a282f] rounded-3xl p-6 border border-[#37464f] min-h-[550px] relative flex flex-col items-center">
+                    <div class="bg-[#1a282f] rounded-3xl p-4 md:p-6 border border-[#37464f] min-h-[500px] relative flex flex-col items-center">
                         
                         <!-- রোডম্যাপ কন্টেইনার -->
                         <div id="verticalRoadmap" class="roadmap-v-container w-full"></div>
@@ -304,7 +349,18 @@
         let activeReadingLessonId = 1; 
         let activeReadingSectionId = 1;
         let apiSurahData = null; 
-        let userProgress = {}; 
+        // লোড হওয়ার সময় লোকাল স্টোরেজ থেকে ডেটা নেওয়ার চেষ্টা করা
+        let userProgress = JSON.parse(localStorage.getItem('quranProgess')) || {}; 
+
+        function enterDashboard() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            document.getElementById('dashboardScreen').classList.add('flex');
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('quranProgess', JSON.stringify(userProgress));
+        }
 
         async function fetchSurahOnline(surahNumber) {
             try {
@@ -356,7 +412,7 @@
 
         function renderDashboardNodes() {
             const container = document.getElementById('verticalRoadmap');
-            if (!currentSelectedSurah || currentSelectedSurah === 'default') {
+            if (!currentSelectedSurah || currentSelectedSurah === 'default' || !surahSectionsDatabase[currentSelectedSurah]) {
                 document.getElementById('dynamicBannerTitle').innerText = "সূরা নির্বাচন করুন";
                 container.innerHTML = `
                     <div class="flex flex-col items-center justify-center text-center p-10 space-y-4 my-auto h-full min-h-[350px]">
@@ -376,16 +432,20 @@
             const progData = userProgress[currentSelectedSurah];
             document.getElementById('dynamicBannerTitle').innerText = surahData.title;
 
-            Object.keys(surahData.sections).forEach(secId => {
+            // Zig-zag pattern index mapping
+            const zigzagPattern = [0, 1, 2, 3, 4, 5, 6, 7];
+
+            Object.keys(surahData.sections).forEach((secId, index) => {
                 const section = surahData.sections[secId];
                 const prog = progData.sections[secId] || { completedCount: 0, currentActiveLesson: 1 };
                 const isSectionUnlocked = progData.unlockedSection >= secId;
                 
                 const ringStyle = getRingGradient(prog.completedCount, section.lessonsCount);
                 const dividerClass = section.lessonsCount === 2 ? 'two-segments' : (section.lessonsCount === 1 ? 'one-segment' : '');
-
+                const posClass = `node-pos-${zigzagPattern[index % zigzagPattern.length]}`;
+                
                 const nodeHtml = document.createElement('div');
-                nodeHtml.className = "flex flex-col items-center relative z-10";
+                nodeHtml.className = `flex flex-col items-center relative z-10 ${posClass}`;
 
                 if (isSectionUnlocked) {
                     nodeHtml.innerHTML = `
@@ -395,12 +455,12 @@
                                 <div class="four-segmented-ring" style="background: ${ringStyle};"></div>
                                 <div class="ring-divider ${dividerClass}"></div>
                             </div>
-                            <div class="duo-node w-16 h-16 rounded-full bg-[#58cc02] flex items-center justify-center text-xl shadow-[0_5px_0_rgba(0,0,0,0.25)]" onclick="openLessonSelector(${secId})">
+                            <div class="duo-node w-16 h-16 rounded-full bg-[#58cc02] border-b-4 border-[#46a301] flex items-center justify-center text-xl" onclick="openLessonSelector(${secId})">
                                 <i class="fa-solid fa-star text-[#131f24]"></i>
                             </div>
                         </div>
-                        <span class="text-xs font-bold mt-3 text-slate-200 bg-[#202f36] px-6 py-2 rounded-full border border-[#37464f] tracking-wide whitespace-nowrap z-10 shadow-md cursor-pointer hover:border-[#58cc02] transition-colors flex items-center gap-1.5" onclick="openLessonSelector(${secId})">
-                            ${section.name} <i class="fa-solid fa-caret-up text-[10px] text-[#58cc02]"></i>
+                        <span class="text-[11px] font-black mt-3 text-white bg-[#202f36] px-4 py-1.5 rounded-xl border-b-4 border-[#162228] tracking-wide whitespace-nowrap z-10 cursor-pointer hover:bg-[#2c3d46] transition-colors uppercase" onclick="openLessonSelector(${secId})">
+                            ${section.name}
                         </span>
                     `;
                 } else {
@@ -481,6 +541,11 @@
             if (!apiSurahData) {
                 document.getElementById('dynamicBannerTitle').innerText = "লোড হচ্ছে...";
                 apiSurahData = await fetchSurahOnline(currentSelectedSurah);
+                if (!apiSurahData) {
+                    alert("ইন্টারনেট সংযোগ চেক করুন এবং আবার চেষ্টা করুন।");
+                    document.getElementById('dynamicBannerTitle').innerText = surahSectionsDatabase[currentSelectedSurah]?.title || "Error";
+                    return;
+                }
                 document.getElementById('dynamicBannerTitle').innerText = surahSectionsDatabase[currentSelectedSurah].title;
             }
             activeReadingLessonId = lessonId; 
@@ -534,14 +599,19 @@
             document.getElementById('ayatCircleNumber').innerText = currentGlobalAyatNum;
             document.getElementById('ayatCounterText').innerText = `${currentAyatIndex + 1}/${totalAyatsInLesson}`;
 
-            // আরবী আয়াতকে শব্দে শব্দে ভাগ করা (শুধু আরবী টেক্সট রাখার জন্য)
-            const wordsArray = arabicText.split(/\s+/).filter(w => w.trim() !== "").map(word => ({
-                arabic: word.trim()
-            }));
+            // আরবী আয়াতকে শব্দে শব্দে ভাগ করা (লোকাল ডাটা থাকলে তা ব্যবহার করা)
+            let wordsArray = [];
+            if (localData && localData.words) {
+                wordsArray = localData.words;
+            } else {
+                wordsArray = arabicText.split(/\s+/).filter(w => w.trim() !== "").map(word => ({
+                    arabic: word.trim(),
+                    bangla: "" 
+                }));
+            }
 
             // রেন্ডারিং ফাংশন কল
             renderWordByWord(wordsArray);
-
             document.getElementById('translationsContainer').innerHTML = `
                 <div class="space-y-4">
                     <div>
@@ -600,7 +670,7 @@
             
             const wrapper = document.createElement('div');
             // গ্যাপ অ্যাডজাস্ট করা হয়েছে যেন আয়াতটি স্বাভাবিকভাবে পড়া যায়
-            wrapper.className = "flex flex-wrap flex-row justify-center gap-y-8 gap-x-4 w-full py-6 px-2";
+            wrapper.className = "flex flex-wrap flex-row justify-center gap-y-4 sm:gap-y-6 gap-x-2 sm:gap-x-4 w-full py-4 px-2";
             wrapper.setAttribute('dir', 'rtl');
             
             wordsArray.forEach(item => {
@@ -608,9 +678,10 @@
                 wordBlock.className = "group transition-all duration-300";
                 
                 wordBlock.innerHTML = `
-                    <div class="arabic-text text-3xl md:text-4xl font-bold text-[#58cc02] leading-[1.8] text-center drop-shadow-sm transition-transform group-hover:scale-110 cursor-default px-1">
+                    <div class="arabic-text text-2xl md:text-4xl font-bold text-[#58cc02] leading-[1.8] text-center drop-shadow-sm transition-transform group-hover:scale-110 cursor-default px-1">
                         ${item.arabic}
                     </div>
+                    ${item.bangla ? `<div class="text-[10px] md:text-xs font-bold text-slate-400 text-center mt-1 group-hover:text-white transition-colors">${item.bangla}</div>` : ''}
                 `;
                 wrapper.appendChild(wordBlock);
             });
@@ -645,6 +716,7 @@
                         }
                     }
                 }
+                saveToLocalStorage(); // প্রোগ্রেস সেভ করা
 
                 // আজকের দিনের (যেমন শুক্রবার) ডেমো স্ট্রীক কমপ্লিট করা
                 const fridayIcon = document.getElementById('dayFriday');
